@@ -17,9 +17,12 @@ function ListarEmpleados() {
     }
 
 
-    const [botonCambiar, setBotonCambiar] = useState("Primary");
-    const [cambiarColor, setCambiarColor] = useState("btn btn-primary");
-    const [cambiarTypeButton, setCambiarTypeButton] = useState(false);
+    const eliminarEmpleado = async (id) =>{
+        await axios.delete(`${urlBase}/${id}`)
+        await cargarEmpleados();
+    }
+        
+
 
     return (
         <>
@@ -45,7 +48,7 @@ function ListarEmpleados() {
                                 <div>
                                     <Link to={`/editar/${empleado.id}`}
                                           className="btn btn-warning btn-sm me-3">Editar</Link>
-
+                                    <button className="btn btn-danger btn-sm" onClick={() =>{eliminarEmpleado(empleado.id)}}>Eliminar</button>
                                 </div>
                             </td>
                         </tr>
@@ -54,12 +57,6 @@ function ListarEmpleados() {
                 </tbody>
             </table>
 
-            <button type="button" disabled={cambiarTypeButton} className={cambiarColor}
-                    onClick={() => {
-                        setBotonCambiar("... cargando");
-                        setCambiarColor("btn btn-secondary");
-                        setCambiarTypeButton(true);
-                    }}>{botonCambiar}</button>
         </>
     );
 }
