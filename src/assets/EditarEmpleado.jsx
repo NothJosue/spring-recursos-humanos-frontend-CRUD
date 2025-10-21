@@ -1,10 +1,14 @@
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import axios from "axios";
-import {useNavigate} from "react-router-dom";
+import {useNavigate, useParams} from "react-router-dom";
 
 export default function EditarEmpleado() {
 
+    const urlBase = "http://localhost:8080/rh-app/empleados";
+
     let navegacion = useNavigate();
+
+    const {id} = useParams();
     const [empleado, setEmpleado] = useState({
         nombre: "",
         departamento: "",
@@ -13,14 +17,22 @@ export default function EditarEmpleado() {
 
     const {nombre, departamento, sueldo} = empleado;
 
-    const onInputChange = (e) =>{
+    useEffect(() => {
+        cargarEmpleado();
+    },[])
+
+    const cargarEmpleado = async () => {
+        const resultado = await axios.get(`${urlBase}/${id}`);
+        setEmpleado(resultado.data);
+    }
+
+    const onInputChange = (e) => {
         setEmpleado({...empleado, [e.target.name]: e.target.value});
     }
 
     const onSubmit = async (e) => {
         e.preventDefault(); // Evita que los parametros sean la url
-        const urlBase = "http://localhost:8080/rh-app/empleados";
-        await axios.post(urlBase, empleado);
+        await axios.put(`${urlBase}/${id}`, empleado);
         // Redirigir al inicio
         navegacion("/");
     }
@@ -37,11 +49,13 @@ export default function EditarEmpleado() {
                            required value={nombre} onChange={(e) => onInputChange(e)}/>
                     <div className="mb-3">
                         <label htmlFor="departamento" className="form-label">Departamento</label>
-                        <input type="text" className="form-control" id="departamento" value={departamento} name="departamento" onChange={(e) => onInputChange(e)}/>
+                        <input type="text" className="form-control" id="departamento" value={departamento}
+                               name="departamento" onChange={(e) => onInputChange(e)}/>
                     </div>
                     <div className="mb-3">
                         <label htmlFor="sueldo" className="form-label">Sueldo</label>
-                        <input type="number" step="any" value={sueldo} className="form-control" id="sueldo" name="sueldo" onChange={(e) => onInputChange(e)}/>
+                        <input type="number" step="any" value={sueldo} className="form-control" id="sueldo"
+                               name="sueldo" onChange={(e) => onInputChange(e)}/>
                     </div>
                     <div className="text-center">
                         <button type="submit" className="btn btn-warning btn-sm me-3">Guardar</button>
